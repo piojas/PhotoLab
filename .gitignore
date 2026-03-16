@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+.venv/
+env/
+virtualenv/
+venv/
+
+# Editor/IDE files
+.vscode/
+.idea/
+
+# Temporary files
+_tmp/
+
+# Test files (if not part of source control)
+_testy/
+
+# Downloaded wallpapers
+pobrane_tapety/
+
+# OS generated files
+.DS_Store
+thumbs.db
