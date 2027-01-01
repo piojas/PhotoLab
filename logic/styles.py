@@ -46,7 +46,7 @@ DARK_THEME = f"""
 
 def get_theme(mode):
     if mode == "Auto":
-        sys_mode = darkdetect.theme() # Zwraca 'Dark', 'Light' lub None
-        mode = "Ciemny" if sys_mode != "Light" else "Jasny"
-    
-    return DARK_THEME if mode in ["Ciemny", "Dark"] else LIGHT_THEME
+        sys_mode = darkdetect.theme() # Returns 'Dark', 'Light', or None
+        mode = "Dark" if sys_mode != "Light" else "Light"
+
+    return DARK_THEME if mode in ["Dark", "Ciemny"] else LIGHT_THEME

@@ -13,6 +13,7 @@ from widgets.viewer import CropLabel
 from logic.processor import ImageProcessor
 from logic.settings_manager import AppSettings
 from logic.actions import PhotoActions
+from logic.i18n import AVAILABLE_LANGUAGES, set_language, tr
 
 class PhotoLab(QMainWindow):
     def __init__(self):
@@ -22,9 +23,10 @@ class PhotoLab(QMainWindow):
 
         # 1. Use a consistent QSettings namespace
         self.settings = QSettings("PhotoLab", "ModularPro")
+        set_language(self.settings.value("language", "en"))
         
         # 2. Load the theme before building the UI
-        self.current_theme_mode = self.settings.value("theme_mode", "Ciemny")
+        self.current_theme_mode = self.settings.value("theme_mode", "Dark")
 
         self.original_image = None
         self.processed_image = None
@@ -52,29 +54,26 @@ class PhotoLab(QMainWindow):
 
         # 1. Initialize components
         self.sidebar = Sidebar()
-        self.viewer = CropLabel("Wczytaj zdjęcie (Ctrl+O)", self)
+        self.viewer = CropLabel(tr("label.load_image"), self)
         self.viewer.setMouseTracking(True)
         
         self.main_layout.addWidget(self.sidebar)
         self.main_layout.addWidget(self.viewer, 1)
 
         # 2. Configure focus policy for interactive controls
-        # Prevent sliders and buttons from taking focus away from the main window
         interactive_widgets = [
-            self.sidebar.bright_slider, self.sidebar.sat_slider, 
+            self.sidebar.bright_slider, self.sidebar.sat_slider,
             self.sidebar.contrast_slider, self.sidebar.sharp_slider,
             self.sidebar.blur_slider, self.sidebar.cb_sepia,
             self.sidebar.cb_invert, self.sidebar.cb_motion,
             self.sidebar.btn_auto_enhance, self.sidebar.btn_reset
         ]
-        
         for widget in interactive_widgets:
             widget.setFocusPolicy(Qt.NoFocus)
 
         # 3. Connect adjustment and filter signals
-        # sliderReleased updates the preview only after a slider stops moving
         sliders = [
-            self.sidebar.bright_slider, self.sidebar.sat_slider, 
+            self.sidebar.bright_slider, self.sidebar.sat_slider,
             self.sidebar.contrast_slider, self.sidebar.sharp_slider,
             self.sidebar.blur_slider
         ]
@@ -85,15 +84,12 @@ class PhotoLab(QMainWindow):
         self.sidebar.cb_sepia.stateChanged.connect(self.update_image)
         self.sidebar.cb_invert.stateChanged.connect(self.update_image)
         self.sidebar.cb_motion.stateChanged.connect(self.update_image)
-        
         self.sidebar.btn_auto_enhance.clicked.connect(self.auto_enhance_action)
         self.sidebar.btn_reset.clicked.connect(self.reset_sliders)
         
         # 5. Set up the system menu
         self.setup_menu()
         self.status_bar = self.statusBar()
-        
-        # Make sure the main window can receive focus
         self.setFocusPolicy(Qt.StrongFocus)
         self.setFocus()
 
@@ -117,86 +113,100 @@ class PhotoLab(QMainWindow):
 
     def setup_menu(self):
         bar = self.menuBar()
+        bar.clear()
         
-        # --- FILE MENU ---
-        file_menu = bar.addMenu("&Plik")
-        
-        # Open Folder
-        open_act = file_menu.addAction("Otwórz Folder...")
+        file_menu = bar.addMenu(tr("menu.file"))
+        open_act = file_menu.addAction(tr("action.open_folder"))
         open_act.setShortcut("Ctrl+O")
         open_act.setShortcutContext(Qt.WindowShortcut)
         open_act.triggered.connect(self.open_folder)
-        
         file_menu.addSeparator()
 
-        # Single export
-        exp_act = file_menu.addAction("Eksportuj zdjęcie...")
+        exp_act = file_menu.addAction(tr("action.export_single"))
         exp_act.setShortcut("Ctrl+E")
         exp_act.setShortcutContext(Qt.WindowShortcut)
         exp_act.triggered.connect(
-            lambda: PhotoActions.run_export(self, "Eksport Pojedynczego Zdjęcia")
+            lambda: PhotoActions.run_export(self, tr("crop_dialog.export_single"))
         )
 
-        # Batch export
-        batch_act = file_menu.addAction("Masowy Eksport (Batch)...")
+        batch_act = file_menu.addAction(tr("action.export_batch"))
         batch_act.setShortcut("Ctrl+B")
         batch_act.setShortcutContext(Qt.WindowShortcut)
         batch_act.triggered.connect(
-            lambda: PhotoActions.run_batch_export(self, "Masowe Przetwarzanie (Batch)")
+            lambda: PhotoActions.run_batch_export(self, tr("crop_dialog.export_batch"))
         )
-        
         file_menu.addSeparator()
-        file_menu.addAction("Wyjdź").triggered.connect(self.close)
+        file_menu.addAction(tr("action.exit")).triggered.connect(self.close)
 
-        # --- EDIT MENU ---
-        edit_menu = bar.addMenu("&Edycja")
-        
-        undo_act = edit_menu.addAction("Cofnij")
+        edit_menu = bar.addMenu(tr("menu.edit"))
+        undo_act = edit_menu.addAction(tr("action.undo"))
         undo_act.setShortcut("Ctrl+Z")
         undo_act.setShortcutContext(Qt.WindowShortcut)
         undo_act.triggered.connect(self.undo)
-        
-        redo_act = edit_menu.addAction("Ponów")
+        redo_act = edit_menu.addAction(tr("action.redo"))
         redo_act.setShortcut("Ctrl+Shift+Z")
         redo_act.setShortcutContext(Qt.WindowShortcut)
         redo_act.triggered.connect(self.redo)
-        
         edit_menu.addSeparator()
-        
-        crop_act = edit_menu.addAction("Przytnij zaznaczenie")
-        crop_act.setShortcut("Return") 
+        crop_act = edit_menu.addAction(tr("action.crop"))
+        crop_act.setShortcut("Return")
         crop_act.setShortcutContext(Qt.WindowShortcut)
         crop_act.triggered.connect(self.apply_crop)
 
-        # --- VIEW MENU ---
-        view_menu = bar.addMenu("&Widok")
+        view_menu = bar.addMenu(tr("menu.view"))
         theme_group = QActionGroup(self)
-        for m in ["Auto", "Jasny", "Ciemny"]:
-            act = view_menu.addAction(m)
+        themes = [
+            ("Auto", tr("theme.auto")),
+            ("Light", tr("theme.light")),
+            ("Dark", tr("theme.dark")),
+        ]
+        for mode, label in themes:
+            act = view_menu.addAction(label)
             act.setCheckable(True)
             theme_group.addAction(act)
-            # Select the current theme when the menu opens
-            if m == self.current_theme_mode: 
+            if mode == self.current_theme_mode:
                 act.setChecked(True)
-            act.triggered.connect(lambda _, mode=m: self.change_theme(mode))
+            act.triggered.connect(lambda _, mode=mode: self.change_theme(mode))
 
-        # --- HELP MENU ---
-        help_menu = bar.addMenu("&Pomoc")
-        reset_act = help_menu.addAction("Resetuj ustawienia aplikacji")
+        language_menu = bar.addMenu(tr("menu.language"))
+        language_group = QActionGroup(self)
+        current_language = self.settings.value("language", "en")
+        for code, label in AVAILABLE_LANGUAGES.items():
+            act = language_menu.addAction(label)
+            act.setCheckable(True)
+            language_group.addAction(act)
+            if code == current_language:
+                act.setChecked(True)
+            act.triggered.connect(lambda _, code=code: self.change_language(code))
+
+        help_menu = bar.addMenu(tr("menu.help"))
+        reset_act = help_menu.addAction(tr("action.reset_settings"))
         reset_act.triggered.connect(lambda: AppSettings.reset_all(self))
 
+    def change_language(self, language):
+        set_language(language)
+        self.settings.setValue("language", language)
+        self.sidebar.retranslate_ui()
+        if self.original_image:
+            self.sidebar.status_label.setText(tr("status.file", name=self.file_list[self.current_index]))
+            self.viewer.setText("")
+        else:
+            self.viewer.setText(tr("label.load_image"))
+        self.setup_menu()
+
     def change_theme(self, mode):
-        self.current_theme_mode = mode # Update window state
-        AppSettings.apply_theme(self, mode) # Apply and save the setting
+        self.current_theme_mode = mode
+        AppSettings.apply_theme(self, mode)
     
     def open_folder(self, path=None):
-        if not path: path = QFileDialog.getExistingDirectory(self, "Folder")
+        if not path:
+            path = QFileDialog.getExistingDirectory(self, tr("folder.open_dialog"))
         if path:
             self.folder_path = path
-            QSettings("GhostLab", "PhotoEditor").setValue("last_folder", path)
+            QSettings("PhotoLab", "ModularPro").setValue("last_folder", path)
             exts = ('.jpg', '.jpeg', '.png', '.webp')
             self.file_list = natsorted([f for f in os.listdir(path) if f.lower().endswith(exts)])
-            if self.file_list: 
+            if self.file_list:
                 self.current_index = 0
                 self.load_image()
 
@@ -210,13 +220,13 @@ class PhotoLab(QMainWindow):
         if self.preview_base.width > 1200:
             self.preview_base.thumbnail((1200, 1200), Image.LANCZOS)
             
-        self.sidebar.status_label.setText(f"Plik: {self.file_list[self.current_index]}")
+        self.sidebar.status_label.setText(tr("status.file", name=self.file_list[self.current_index]))
         self.update_image()
 
     def update_image(self):
-        if not self.original_image: return
+        if not self.original_image:
+            return
         
-        # Read adjustment values from the sidebar
         b = self.sidebar.bright_slider.value() / 100.0
         s = self.sidebar.sat_slider.value() / 100.0
         c = self.sidebar.contrast_slider.value() / 100.0
@@ -227,14 +237,13 @@ class PhotoLab(QMainWindow):
         invert_on = self.sidebar.cb_invert.isChecked()
         motion_on = self.sidebar.cb_motion.isChecked()
         
-        # Use the original image as the adjustment base
         self.processed_image = ImageProcessor.apply_adjustments(
             self.original_image,
             brightness=b, saturation=s, contrast=c, sharpness=sh,
             blur=blur_val, sepia=sepia_on, invert=invert_on, motion_blur=motion_on
         )
         self.show_image()
-        self.status_bar.showMessage(f"Rozdzielczość: {self.original_image.width}x{self.original_image.height}")      
+        self.status_bar.showMessage(tr("status.resolution", width=self.original_image.width, height=self.original_image.height))
 
     def show_image(self, image=None):
         # Use the explicitly provided image, or fall back to the processed image
@@ -295,28 +304,22 @@ class PhotoLab(QMainWindow):
             self.show_image()
             self.viewer.rubberBand.hide()
             
-            self.status_bar.showMessage(f"Wykadrowano: {self.original_image.width}x{self.original_image.height}")
+            self.status_bar.showMessage(tr("status.cropped", width=self.original_image.width, height=self.original_image.height))
 
     def auto_enhance_action(self):
-        if not self.original_image: return
+        if not self.original_image:
+            return
         
-        # 1. Save the current state to undo history
         self.history.append(self.original_image.copy())
         self.redo_stack = []
-        
-        # 2. Apply automatic enhancement to the original
         enhanced = ImageProcessor.apply_auto_enhance(self.original_image)
         if enhanced:
             self.original_image = enhanced
-            
-            # 3. Update the preview base
             self.preview_base = self.original_image.copy()
             if self.preview_base.width > 1200:
                 self.preview_base.thumbnail((1200, 1200), Image.LANCZOS)
-            
-            # 4. Refresh while preserving the current slider settings
             self.update_image()
-            self.status_bar.showMessage("Zastosowano automatyczne ulepszanie", 3000)
+            self.status_bar.showMessage(tr("status.auto_enhanced"), 3000)
 
     def keyPressEvent(self, e):
         if e.key() == Qt.Key_Right: self.navigate(1)

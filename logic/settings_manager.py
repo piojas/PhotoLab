@@ -1,6 +1,7 @@
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QMessageBox
 from logic.styles import get_theme
+from logic.i18n import tr
 
 
 class AppSettings:
@@ -45,8 +46,9 @@ class AppSettings:
     @staticmethod
     def reset_all(parent):
         reply = QMessageBox.question(
-            parent, "Reset", 
-            "Wyczyścić wszystkie ustawienia i zamknąć program?", 
+            parent,
+            tr("reset.title"),
+            tr("reset.message"),
             QMessageBox.Yes | QMessageBox.No
         )
         if reply == QMessageBox.Yes:
