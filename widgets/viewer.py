@@ -69,10 +69,10 @@ class CropLabel(QLabel):
             rect = self.rubberBand.geometry()
             painter.setPen(QPen(Qt.white, 1, Qt.DotLine))
             
-            # Rysujemy linie 1/3 i 2/3
-            painter.drawLine(rect.left() + rect.width()//3, rect.top(), 
+            # Draw the 1/3 and 2/3 guide lines
+            painter.drawLine(rect.left() + rect.width()//3, rect.top(),
                              rect.left() + rect.width()//3, rect.bottom())
-            painter.drawLine(rect.left() + 2*rect.width()//3, rect.top(), 
+            painter.drawLine(rect.left() + 2*rect.width()//3, rect.top(),
                              rect.left() + 2*rect.width()//3, rect.bottom())
             painter.drawLine(rect.left(), rect.top() + rect.height()//3, 
                              rect.right(), rect.top() + rect.height()//3)

@@ -1,7 +1,8 @@
-from PySide6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QSlider, 
-                             QGroupBox, QCheckBox, QFrame, QPushButton)
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSlider,
+                             QGroupBox, QCheckBox, QPushButton, QToolButton)
 from PySide6.QtCore import Qt
 from logic.i18n import tr
+
 
 class Sidebar(QWidget):
     def __init__(self, parent=None):
@@ -18,14 +19,14 @@ class Sidebar(QWidget):
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
 
-        # GRUPA: KOREKTY PODSTAWOWE
+        # Basic corrections group
         self.basic_group = QGroupBox(tr("sidebar.correction"))
         basic_vbox = QVBoxLayout(self.basic_group)
 
-        # 1. Przycisk Auto-Korekta
+        # Auto-enhance action
         self.btn_auto_enhance = QPushButton(tr("sidebar.auto_correction"))
         self.btn_auto_enhance.setCursor(Qt.PointingHandCursor)
-        self.btn_auto_enhance.setObjectName("ActionBtn") # Tutaj jest OK
+        self.btn_auto_enhance.setObjectName("ActionBtn")
         basic_vbox.addWidget(self.btn_auto_enhance)
         
         self.bright_slider = self._create_slider(basic_vbox, tr("sidebar.brightness"), 100, 0, 200)
@@ -35,7 +36,7 @@ class Sidebar(QWidget):
         
         layout.addWidget(self.basic_group)
 
-        # GRUPA: EFEKTY SPECJALNE
+        # Special effects group
         self.effects_group = QGroupBox(tr("sidebar.effects"))
         effects_vbox = QVBoxLayout(self.effects_group)
 
@@ -50,22 +51,45 @@ class Sidebar(QWidget):
         effects_vbox.addWidget(self.cb_motion)
         
         layout.addWidget(self.effects_group)
+
+        # Transform tools group
+        self.transform_group = QGroupBox(tr("toolbar.tools"))
+        transform_layout = QHBoxLayout(self.transform_group)
+        transform_layout.setContentsMargins(8, 8, 8, 8)
+        transform_layout.setSpacing(6)
+
+        transform_actions = (
+            ("rotate_left", "↶", "toolbar.rotate_left"),
+            ("rotate_right", "↷", "toolbar.rotate_right"),
+            ("flip_horizontal", "↔", "toolbar.flip_horizontal"),
+            ("flip_vertical", "↕", "toolbar.flip_vertical"),
+            ("crop", "◩", "toolbar.crop"),
+        )
+        self.transform_buttons = {}
+        for name, symbol, tooltip_key in transform_actions:
+            button = QToolButton()
+            button.setText(symbol)
+            button.setToolTip(tr(tooltip_key))
+            button.setAutoRaise(True)
+            button.setFixedSize(40, 36)
+            button.setEnabled(False)
+            transform_layout.addWidget(button)
+            self.transform_buttons[name] = (button, tooltip_key)
+
+        layout.addWidget(self.transform_group)
         layout.addStretch()
 
-        # 2. Przycisk Reset (Teraz poprawnie!)
+        # Reset parameters action
         self.btn_reset = QPushButton(tr("sidebar.reset"))
         self.btn_reset.setCursor(Qt.PointingHandCursor)
-        self.btn_reset.setObjectName("ActionBtn") # <--- PRZENIESIONE TUTAJ
+        self.btn_reset.setObjectName("ActionBtn")
         layout.addWidget(self.btn_reset)
 
     def retranslate_ui(self):
         self.basic_group.setTitle(tr("sidebar.correction"))
-        self.btn_auto_enhance.setText(tr("sidebar.auto_correction"))
-        self.effects_group.setTitle(tr("sidebar.effects"))
-        self.cb_sepia.setText(tr("sidebar.sepia"))
-        self.cb_invert.setText(tr("sidebar.invert"))
-        self.cb_motion.setText(tr("sidebar.motion"))
-        self.btn_reset.setText(tr("sidebar.reset"))
+        self.transform_group.setTitle(tr("toolbar.tools"))
+        for button, tooltip_key in self.transform_buttons.values():
+            button.setToolTip(tr(tooltip_key))
 
         labels = (
             (self.bright_slider, "sidebar.brightness"),
@@ -118,3 +142,12 @@ class Sidebar(QWidget):
         self.cb_motion.blockSignals(True)
         self.cb_motion.setChecked(False)
         self.cb_motion.blockSignals(False)
+
+    def set_transform_callbacks(self, callbacks):
+        for name, callback in callbacks.items():
+            button, _ = self.transform_buttons[name]
+            button.clicked.connect(callback)
+
+    def set_transform_actions_enabled(self, enabled):
+        for button, _ in self.transform_buttons.values():
+            button.setEnabled(enabled)

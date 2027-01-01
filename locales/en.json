@@ -53,5 +53,15 @@
   "sidebar.sepia": "Sepia Effect",
   "sidebar.invert": "Negative (Inversion)",
   "sidebar.motion": "Motion",
-  "sidebar.reset": "Reset Parameters"
+  "sidebar.reset": "Reset Parameters",
+  "action.rotate_left": "Rotate Left 90°",
+  "action.rotate_right": "Rotate Right 90°",
+  "action.flip_horizontal": "Mirror Horizontally",
+  "action.flip_vertical": "Mirror Vertically",
+  "toolbar.tools": "Image Tools",
+  "toolbar.rotate_left": "Rotate Left",
+  "toolbar.rotate_right": "Rotate Right",
+  "toolbar.flip_horizontal": "Mirror Horizontally",
+  "toolbar.flip_vertical": "Mirror Vertically",
+  "toolbar.crop": "Crop Selection"
 }

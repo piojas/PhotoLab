@@ -3,6 +3,8 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton,
 from PySide6.QtCore import Qt, QSettings
 from logic.processor import ImageProcessor
 from logic.i18n import tr
+from logic.styles import get_export_preview_style
+
 
 class ExportDialog(QDialog):
     def __init__(self, parent=None, current_img=None, title=None):
@@ -76,10 +78,6 @@ class ExportDialog(QDialog):
 
         self.size_label = QLabel(tr("export.size_preview", size=0))
         self.size_label.setAlignment(Qt.AlignCenter)
-        self.size_label.setStyleSheet("""
-            QLabel { color: #2ecc71; font-size: 15px; background: rgba(46, 204, 113, 0.1);
-                     border-radius: 5px; padding: 12px; border: 1px solid rgba(46, 204, 113, 0.3); }
-        """)
         layout.addWidget(self.size_label)
 
         btns = QHBoxLayout()

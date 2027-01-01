@@ -83,7 +83,7 @@ class ImageProcessor:
                 res.paste(logo, pos, logo)
                 res = res.convert("RGB")
             except Exception as e:
-                print(f"Błąd znaku wodnego: {e}")
+                print(f"Watermark processing error: {e}")
                 
         return res
 
@@ -105,5 +105,28 @@ class ImageProcessor:
             temp.save(buffer, format=save_fmt, quality=quality, optimize=True)
             return buffer.tell() / 1024 # Result in KB
         except Exception as e:
-            print(f"Błąd estymacji: {e}")
+            print(f"Size estimate error: {e}")
             return 0
+
+    @staticmethod
+    def rotate(img, degrees):
+        if not img:
+            return None
+
+        if degrees == 90:
+            return img.transpose(Image.Transpose.ROTATE_270)
+        if degrees == -90:
+            return img.transpose(Image.Transpose.ROTATE_90)
+        raise ValueError("Only 90-degree and -90-degree rotations are supported")
+
+    @staticmethod
+    def flip(img, horizontal=False, vertical=False):
+        if not img:
+            return None
+
+        result = img.copy()
+        if horizontal:
+            result = result.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        if vertical:
+            result = result.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        return result

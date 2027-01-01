@@ -12,6 +12,10 @@
   "action.redo": "Повторить",
   "action.crop": "Обрезать выделенное",
   "action.reset_settings": "Сбросить настройки приложения",
+  "action.rotate_left": "Повернуть влево на 90°",
+  "action.rotate_right": "Повернуть вправо на 90°",
+  "action.flip_horizontal": "Отразить по горизонтали",
+  "action.flip_vertical": "Отразить по вертикали",
   "theme.auto": "Авто",
   "theme.light": "Светлая",
   "theme.dark": "Тёмная",
@@ -53,5 +57,11 @@
   "sidebar.sepia": "Сепия",
   "sidebar.invert": "Негатив (инверсия)",
   "sidebar.motion": "Размытие в движении",
-  "sidebar.reset": "Сбросить параметры"
+  "sidebar.reset": "Сбросить параметры",
+  "toolbar.tools": "Инструменты изображения",
+  "toolbar.rotate_left": "Повернуть влево",
+  "toolbar.rotate_right": "Повернуть вправо",
+  "toolbar.flip_horizontal": "Отразить по горизонтали",
+  "toolbar.flip_vertical": "Отразить по вертикали",
+  "toolbar.crop": "Обрезать выделение"
 }

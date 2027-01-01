@@ -12,6 +12,10 @@
   "action.redo": "Ponów",
   "action.crop": "Przytnij zaznaczenie",
   "action.reset_settings": "Resetuj ustawienia aplikacji",
+  "action.rotate_left": "Obróć w lewo o 90°",
+  "action.rotate_right": "Obróć w prawo o 90°",
+  "action.flip_horizontal": "Odbicie lustrzane poziome",
+  "action.flip_vertical": "Odbicie lustrzane pionowe",
   "theme.auto": "Auto",
   "theme.light": "Jasny",
   "theme.dark": "Ciemny",
@@ -53,5 +57,11 @@
   "sidebar.sepia": "Efekt sepii",
   "sidebar.invert": "Negatyw (inwersja)",
   "sidebar.motion": "Rozmycie ruchowe",
-  "sidebar.reset": "Resetuj parametry"
+  "sidebar.reset": "Resetuj parametry",
+  "toolbar.tools": "Narzędzia obrazu",
+  "toolbar.rotate_left": "Obróć w lewo",
+  "toolbar.rotate_right": "Obróć w prawo",
+  "toolbar.flip_horizontal": "Odbij poziomo",
+  "toolbar.flip_vertical": "Odbij pionowo",
+  "toolbar.crop": "Zaznacz przytnij"
 }

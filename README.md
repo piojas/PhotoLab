@@ -9,6 +9,7 @@ PhotoLab is a lightweight, modular desktop application for batch image processin
 - **Real-time Image Adjustments**: Fine-tune Brightness, Saturation, Contrast, and Sharpness with instant feedback.
 - **Special Effects**: Apply Sepia, Inversion (Negative), Blur, and Motion Blur effects.
 - **Precision Cropping**: Interactive UI for selecting and cropping image areas with automatic coordinate mapping from screen to source.
+- **Rotate and Mirror**: Rotate 90° left or right and mirror the image horizontally or vertically.
 - **Adaptive UI**: Modern interface supporting Dark, Light, and System-synced modes (powered by `darkdetect`).
 - **Non-Destructive Workflow**: Full undo/redo support for all operations.
 - **Auto-Enhance**: One-click intelligence for color and contrast correction.
@@ -31,18 +32,21 @@ PhotoLab is a lightweight, modular desktop application for batch image processin
 
 ```
 batchImages/
-├── main.py                  # Entry point & Main Window logic
+├── main.py                  # Entry point and main window
 ├── requirements.txt         # Project dependencies
 ├── logic/
-│   ├── processor.py         # Pillow-based manipulation logic
-│   ├── settings_manager.py # QSettings & Theme management
-│   ├── styles.py            # Dynamic QSS (Qt Stylesheets)
-│   └── actions.py           # Export actions (single & batch)
+│   ├── processor.py         # Pillow-based image processing
+│   ├── settings_manager.py  # QSettings and theme management
+│   ├── styles.py            # Central Qt stylesheets
+│   ├── i18n.py              # Localization loader
+│   └── actions.py           # Single and batch export actions
 ├── widgets/
-│   ├── sidebar.py           # Control panel (Sliders/Buttons)
-│   ├── viewer.py            # Custom Widget for Image Display & Cropping
-│   ├── export_dialog.py    # Export dialog
-│   └── menu_bar.py          # Menu bar
+│   ├── sidebar.py           # Adjustment controls
+│   ├── viewer.py            # Image display and cropping
+│   └── export_dialog.py     # Export dialog
+├── locales/                 # English, Polish, and additional translations
+└── tests/                   # Unit tests
+    └── test_processor_transforms.py
 ```
 
 ---
@@ -102,9 +106,3 @@ The application automatically saves your preferences. You can switch themes via 
 ## 📝 License
 
 The project is available under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-## 👤 Author
-
-PhotoLab - ModularPro Edition by **yas4kipi**

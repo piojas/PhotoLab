@@ -12,6 +12,10 @@
   "action.redo": "Wiederholen",
   "action.crop": "Auswahl zuschneiden",
   "action.reset_settings": "Anwendungseinstellungen zurücksetzen",
+  "action.rotate_left": "Um 90° nach links drehen",
+  "action.rotate_right": "Um 90° nach rechts drehen",
+  "action.flip_horizontal": "Horizontal spiegeln",
+  "action.flip_vertical": "Vertikal spiegeln",
   "theme.auto": "Automatisch",
   "theme.light": "Hell",
   "theme.dark": "Dunkel",
@@ -53,5 +57,11 @@
   "sidebar.sepia": "Sepia-Effekt",
   "sidebar.invert": "Negativ (Inversion)",
   "sidebar.motion": "Bewegungsunschärfe",
-  "sidebar.reset": "Parameter zurücksetzen"
+  "sidebar.reset": "Parameter zurücksetzen",
+  "toolbar.tools": "Bildwerkzeuge",
+  "toolbar.rotate_left": "Nach links drehen",
+  "toolbar.rotate_right": "Nach rechts drehen",
+  "toolbar.flip_horizontal": "Horizontal spiegeln",
+  "toolbar.flip_vertical": "Vertikal spiegeln",
+  "toolbar.crop": "Auswahl zuschneiden"
 }

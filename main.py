@@ -87,8 +87,15 @@ class PhotoLab(QMainWindow):
         self.sidebar.btn_auto_enhance.clicked.connect(self.auto_enhance_action)
         self.sidebar.btn_reset.clicked.connect(self.reset_sliders)
         
-        # 5. Set up the system menu
+        # 5. Set up menus and sidebar image tools
         self.setup_menu()
+        self.sidebar.set_transform_callbacks({
+            "rotate_left": lambda: self.apply_transform("rotate_left"),
+            "rotate_right": lambda: self.apply_transform("rotate_right"),
+            "flip_horizontal": lambda: self.apply_transform("flip_horizontal"),
+            "flip_vertical": lambda: self.apply_transform("flip_vertical"),
+            "crop": self.apply_crop,
+        })
         self.status_bar = self.statusBar()
         self.setFocusPolicy(Qt.StrongFocus)
         self.setFocus()
@@ -114,7 +121,14 @@ class PhotoLab(QMainWindow):
     def setup_menu(self):
         bar = self.menuBar()
         bar.clear()
-        
+
+        self._setup_file_menu(bar)
+        self._setup_edit_menu(bar)
+        self._setup_view_menu(bar)
+        self._setup_language_menu(bar)
+        self._setup_help_menu(bar)
+
+    def _setup_file_menu(self, bar):
         file_menu = bar.addMenu(tr("menu.file"))
         open_act = file_menu.addAction(tr("action.open_folder"))
         open_act.setShortcut("Ctrl+O")
@@ -125,41 +139,59 @@ class PhotoLab(QMainWindow):
         exp_act = file_menu.addAction(tr("action.export_single"))
         exp_act.setShortcut("Ctrl+E")
         exp_act.setShortcutContext(Qt.WindowShortcut)
-        exp_act.triggered.connect(
-            lambda: PhotoActions.run_export(self, tr("crop_dialog.export_single"))
-        )
+        exp_act.triggered.connect(lambda: PhotoActions.run_export(self, tr("crop_dialog.export_single")))
 
         batch_act = file_menu.addAction(tr("action.export_batch"))
         batch_act.setShortcut("Ctrl+B")
         batch_act.setShortcutContext(Qt.WindowShortcut)
-        batch_act.triggered.connect(
-            lambda: PhotoActions.run_batch_export(self, tr("crop_dialog.export_batch"))
-        )
+        batch_act.triggered.connect(lambda: PhotoActions.run_batch_export(self, tr("crop_dialog.export_batch")))
         file_menu.addSeparator()
         file_menu.addAction(tr("action.exit")).triggered.connect(self.close)
 
+    def _setup_edit_menu(self, bar):
         edit_menu = bar.addMenu(tr("menu.edit"))
+
         undo_act = edit_menu.addAction(tr("action.undo"))
         undo_act.setShortcut("Ctrl+Z")
         undo_act.setShortcutContext(Qt.WindowShortcut)
         undo_act.triggered.connect(self.undo)
+
         redo_act = edit_menu.addAction(tr("action.redo"))
         redo_act.setShortcut("Ctrl+Shift+Z")
         redo_act.setShortcutContext(Qt.WindowShortcut)
         redo_act.triggered.connect(self.redo)
+
         edit_menu.addSeparator()
         crop_act = edit_menu.addAction(tr("action.crop"))
         crop_act.setShortcut("Return")
         crop_act.setShortcutContext(Qt.WindowShortcut)
         crop_act.triggered.connect(self.apply_crop)
 
+        rotate_left_act = edit_menu.addAction(tr("action.rotate_left"))
+        rotate_left_act.setShortcut("Ctrl+[")
+        rotate_left_act.setShortcutContext(Qt.WindowShortcut)
+        rotate_left_act.triggered.connect(lambda: self.apply_transform("rotate_left"))
+
+        rotate_right_act = edit_menu.addAction(tr("action.rotate_right"))
+        rotate_right_act.setShortcut("Ctrl+]")
+        rotate_right_act.setShortcutContext(Qt.WindowShortcut)
+        rotate_right_act.triggered.connect(lambda: self.apply_transform("rotate_right"))
+
+        edit_menu.addAction(tr("action.flip_horizontal")).triggered.connect(
+            lambda: self.apply_transform("flip_horizontal")
+        )
+        edit_menu.addAction(tr("action.flip_vertical")).triggered.connect(
+            lambda: self.apply_transform("flip_vertical")
+        )
+
+    def _setup_view_menu(self, bar):
         view_menu = bar.addMenu(tr("menu.view"))
         theme_group = QActionGroup(self)
-        themes = [
+        themes = (
             ("Auto", tr("theme.auto")),
             ("Light", tr("theme.light")),
             ("Dark", tr("theme.dark")),
-        ]
+        )
         for mode, label in themes:
             act = view_menu.addAction(label)
             act.setCheckable(True)
@@ -168,6 +200,7 @@ class PhotoLab(QMainWindow):
                 act.setChecked(True)
             act.triggered.connect(lambda _, mode=mode: self.change_theme(mode))
 
+    def _setup_language_menu(self, bar):
         language_menu = bar.addMenu(tr("menu.language"))
         language_group = QActionGroup(self)
         current_language = self.settings.value("language", "en")
@@ -179,6 +212,7 @@ class PhotoLab(QMainWindow):
                 act.setChecked(True)
             act.triggered.connect(lambda _, code=code: self.change_language(code))
 
+    def _setup_help_menu(self, bar):
         help_menu = bar.addMenu(tr("menu.help"))
         reset_act = help_menu.addAction(tr("action.reset_settings"))
         reset_act.triggered.connect(lambda: AppSettings.reset_all(self))
@@ -210,17 +244,19 @@ class PhotoLab(QMainWindow):
                 self.current_index = 0
                 self.load_image()
 
-    def load_image(self):
-        file_path = os.path.join(self.folder_path, self.file_list[self.current_index])
-        self.original_image = Image.open(file_path)
-        self.history = [self.original_image.copy()]
-        self.redo_stack = []
+    def load_image(self, reset_history=True):
+        if reset_history:
+            file_path = os.path.join(self.folder_path, self.file_list[self.current_index])
+            self.original_image = Image.open(file_path)
+            self.history = [self.original_image.copy()]
+            self.redo_stack = []
         
         self.preview_base = self.original_image.copy()
         if self.preview_base.width > 1200:
             self.preview_base.thumbnail((1200, 1200), Image.LANCZOS)
             
         self.sidebar.status_label.setText(tr("status.file", name=self.file_list[self.current_index]))
+        self.set_sidebar_actions_enabled(True)
         self.update_image()
 
     def update_image(self):
@@ -268,43 +304,40 @@ class PhotoLab(QMainWindow):
         if len(self.history) > 1:
             self.redo_stack.append(self.history.pop())
             self.original_image = self.history[-1].copy()
-            self.load_image() # Simplified refresh
+            self.load_image(reset_history=False)
 
     def redo(self):
         if self.redo_stack:
             img = self.redo_stack.pop()
             self.history.append(img)
             self.original_image = img.copy()
-            self.load_image()
+            self.load_image(reset_history=False)
 
     def apply_crop(self):
-        if not self.original_image: 
+        if not self.original_image:
             return
-        
-        # 1. Read crop coordinates converted to original image pixels
+
         coords = self.viewer.get_actual_crop_rect(self.original_image)
-        
-        if coords:
-            # 2. Crop the image and replace the original
-            self.original_image = self.original_image.crop(coords)
-            
-            # 3. Synchronize the preview and working image bases
-            self.preview_base = self.original_image.copy()
-            self.processed_image = self.original_image.copy()
-            
-            # 4. Reset controls for the new image dimensions
-            if hasattr(self.sidebar, 'reset_sliders_silent'):
-                self.sidebar.reset_sliders_silent()
-            
-            # 5. Add the crop to undo history
-            self.history.append(self.original_image.copy())
-            self.redo_stack.clear()
-            
-            # 6. Refresh the image and hide the selection frame
-            self.show_image()
-            self.viewer.rubberBand.hide()
-            
-            self.status_bar.showMessage(tr("status.cropped", width=self.original_image.width, height=self.original_image.height))
+        if not coords:
+            return
+
+        # Preserve the crop operation in undo history before changing the image.
+        self.history.append(self.original_image.copy())
+        self.redo_stack.clear()
+
+        cropped = self.original_image.crop(coords)
+        self.original_image = cropped
+
+        self.preview_base = self.original_image.copy()
+        if self.preview_base.width > 1200:
+            self.preview_base.thumbnail((1200, 1200), Image.LANCZOS)
+
+        # Slider values and checkboxes intentionally remain unchanged.
+        self.update_image()
+        self.viewer.rubberBand.hide()
+        self.status_bar.showMessage(
+            tr("status.cropped", width=self.original_image.width, height=self.original_image.height)
+        )
 
     def auto_enhance_action(self):
         if not self.original_image:
@@ -333,6 +366,34 @@ class PhotoLab(QMainWindow):
             self.current_index = new_index
             self.load_image()
             self.setFocus()
+
+    def apply_transform(self, operation):
+        if not self.original_image:
+            return
+
+        self.history.append(self.original_image.copy())
+        self.redo_stack.clear()
+
+        if operation == "rotate_left":
+            transformed = ImageProcessor.rotate(self.original_image, -90)
+        elif operation == "rotate_right":
+            transformed = ImageProcessor.rotate(self.original_image, 90)
+        elif operation == "flip_horizontal":
+            transformed = ImageProcessor.flip(self.original_image, horizontal=True)
+        elif operation == "flip_vertical":
+            transformed = ImageProcessor.flip(self.original_image, vertical=True)
+        else:
+            self.history.pop()
+            return
+
+        self.original_image = transformed
+        self.preview_base = transformed.copy()
+        if self.preview_base.width > 1200:
+            self.preview_base.thumbnail((1200, 1200), Image.LANCZOS)
+        self.update_image()
+
+    def set_sidebar_actions_enabled(self, enabled):
+        self.sidebar.set_transform_actions_enabled(enabled)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

@@ -26,6 +26,25 @@ def get_button_style(bg, text, border, hover):
     }}
     """
 
+def get_crop_frame_style(is_light):
+    if is_light:
+        return "border: 2px solid #3498db; background: rgba(52, 152, 219, 40);"
+    return "border: 2px solid #ffffff; background: rgba(255, 255, 255, 30);"
+
+
+def get_export_preview_style():
+    return """
+        QLabel {
+            color: #2ecc71;
+            font-size: 15px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 5px;
+            padding: 12px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+    """
+
+
 LIGHT_THEME = f"""
     QMainWindow, QWidget {{ background-color: #f8f9fa; color: #212529; }}
     QFrame#Sidebar {{ background-color: #ffffff; border-right: 1px solid #dee2e6; }}

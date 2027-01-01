@@ -12,6 +12,10 @@
   "action.redo": "Rehacer",
   "action.crop": "Recortar selección",
   "action.reset_settings": "Restablecer ajustes",
+  "action.rotate_left": "Girar 90° a la izquierda",
+  "action.rotate_right": "Girar 90° a la derecha",
+  "action.flip_horizontal": "Reflejar horizontalmente",
+  "action.flip_vertical": "Reflejar verticalmente",
   "theme.auto": "Automático",
   "theme.light": "Claro",
   "theme.dark": "Oscuro",
@@ -53,5 +57,11 @@
   "sidebar.sepia": "Efecto sepia",
   "sidebar.invert": "Negativo (Inversión)",
   "sidebar.motion": "Desenfoque de movimiento",
-  "sidebar.reset": "Restablecer parámetros"
+  "sidebar.reset": "Restablecer parámetros",
+  "toolbar.tools": "Herramientas de imagen",
+  "toolbar.rotate_left": "Girar a la izquierda",
+  "toolbar.rotate_right": "Girar a la derecha",
+  "toolbar.flip_horizontal": "Reflejar horizontalmente",
+  "toolbar.flip_vertical": "Reflejar verticalmente",
+  "toolbar.crop": "Recortar selección"
 }
