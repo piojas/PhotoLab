@@ -3,7 +3,14 @@ from pathlib import Path
 
 
 LOCALES_DIR = Path(__file__).resolve().parent.parent / "locales"
-AVAILABLE_LANGUAGES = {"en": "English", "pl": "Polski"}
+AVAILABLE_LANGUAGES = {
+    "en": "English",
+    "pl": "Polski",
+    "de": "Deutsch",
+    "fr": "Français",
+    "es": "Español",
+    "ru": "Русский",
+}
 _current_language = "en"
 _translations = {}
 

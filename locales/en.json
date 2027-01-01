@@ -40,7 +40,7 @@
   "export.watermark": "Add watermark (logo.png)",
   "export.size_preview": "Estimated size: ~{size:.1f} KB",
   "export.cancel": "Cancel",
-  "export.save": "SAVE AND EXPORT",
+  "export.save": "Export",
   "sidebar.no_image": "No image",
   "sidebar.correction": "Corrections",
   "sidebar.auto_correction": "✨ Auto-Correction",

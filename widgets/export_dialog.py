@@ -84,14 +84,17 @@ class ExportDialog(QDialog):
 
         btns = QHBoxLayout()
         btns.setSpacing(10)
+
         self.btn_cancel = QPushButton(tr("export.cancel"))
+        self.btn_cancel.setMinimumHeight(40)
         self.btn_cancel.clicked.connect(self.reject)
+
         self.btn_save = QPushButton(tr("export.save"))
         self.btn_save.setMinimumHeight(40)
-        self.btn_save.setObjectName("ExportBtn")
         self.btn_save.setCursor(Qt.PointingHandCursor)
         self.btn_save.clicked.connect(self.accept)
-        btns.addWidget(self.btn_cancel)
+
+        btns.addWidget(self.btn_cancel, 1)
         btns.addWidget(self.btn_save, 1)
         layout.addLayout(btns)
 

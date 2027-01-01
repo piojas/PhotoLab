@@ -40,7 +40,7 @@
   "export.watermark": "Dodaj znak wodny (logo.png)",
   "export.size_preview": "Przewidywany rozmiar: ~{size:.1f} KB",
   "export.cancel": "Anuluj",
-  "export.save": "ZAPISZ I EKSPORTUJ",
+  "export.save": "Eksportuj",
   "sidebar.no_image": "Brak zdjęcia",
   "sidebar.correction": "Korekty",
   "sidebar.auto_correction": "✨ Auto-korekta",
