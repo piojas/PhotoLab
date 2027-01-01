@@ -18,12 +18,12 @@ class CropLabel(QLabel):
             self.rubberBand.setGeometry(QRect(self.origin, QSize()))
             self.rubberBand.show()
         elif event.button() == Qt.RightButton:
-            # Anulowanie zaznaczenia prawym kliknięciem
+            # Cancel the selection with a right click
             self.rubberBand.hide()
             self.selection_rect = QRect()
 
     def mouseMoveEvent(self, event):
-        if event.buttons() & Qt.LeftButton: # Tylko gdy lewy przycisk jest wciśnięty
+        if event.buttons() & Qt.LeftButton: # Only while the left button is pressed
             self.selection_rect = QRect(self.origin, event.pos()).normalized()
             self.rubberBand.setGeometry(self.selection_rect)
 
@@ -33,28 +33,28 @@ class CropLabel(QLabel):
 
         rect = self.rubberBand.geometry()
         
-        # Rozmiar wyświetlanej pixmapy (wyskalowanej)
+        # Size of the scaled pixmap displayed in the widget
         pw = self.pixmap().width()
         ph = self.pixmap().height()
         
-        # Marginesy (miejsce, gdzie jest czarne tło, a nie zdjęcie)
+        # Margins around the image because the background is centered
         offset_x = (self.width() - pw) / 2
         offset_y = (self.height() - ph) / 2
         
-        # Relatywne współrzędne (0.0 do 1.0) względem SAMEGO zdjęcia
-        # Odejmujemy offset, żeby (0,0) było rogiem zdjęcia, a nie widżetu
+        # Relative coordinates inside the actual image
+        # Remove the offset so (0, 0) is the image corner, not the widget corner
         rx1 = (rect.left() - offset_x) / pw
         ry1 = (rect.top() - offset_y) / ph
         rx2 = (rect.right() - offset_x) / pw
         ry2 = (rect.bottom() - offset_y) / ph
         
-        # Przeliczamy na piksele oryginału
+        # Convert to original image pixels
         x1 = int(rx1 * pil_image.width)
         y1 = int(ry1 * pil_image.height)
         x2 = int(rx2 * pil_image.width)
         y2 = int(ry2 * pil_image.height)
         
-        # Zabezpieczenie przed wyjściem poza zakres
+        # Clamp the rectangle to the image bounds
         return (
             max(0, x1), 
             max(0, y1), 

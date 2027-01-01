@@ -20,10 +20,10 @@ class PhotoLab(QMainWindow):
         self.setWindowTitle("PhotoLab")
         self.resize(1200, 800)
 
-        # 1. Ujednolicone QSettings
+        # 1. Use a consistent QSettings namespace
         self.settings = QSettings("PhotoLab", "ModularPro")
         
-        # 2. Wczytujemy tryb ZANIM zbudujemy UI (init_ui)
+        # 2. Load the theme before building the UI
         self.current_theme_mode = self.settings.value("theme_mode", "Ciemny")
 
         self.original_image = None
@@ -32,13 +32,13 @@ class PhotoLab(QMainWindow):
         self.folder_path = ""
         self.history, self.redo_stack = [], []
 
-        # 3. Teraz budujemy UI - pętla w menu zobaczy poprawny current_theme_mode
+        # 3. Build the UI after the theme mode is known
         self.init_ui()
 
-        # 4. Aplikujemy styl fizycznie
+        # 4. Apply the stylesheet immediately
         AppSettings.apply_theme(self, self.current_theme_mode)
         
-        # 5. Przywracanie folderu
+        # 5. Restore the previous folder
         last_folder = self.settings.value("last_folder")
         if last_folder and os.path.exists(last_folder):
             QTimer.singleShot(100, lambda: self.open_folder(last_folder))
@@ -50,7 +50,7 @@ class PhotoLab(QMainWindow):
         self.main_layout.setContentsMargins(0, 0, 0, 0)
         self.main_layout.setSpacing(0)
 
-        # 1. Inicjalizacja komponentów
+        # 1. Initialize components
         self.sidebar = Sidebar()
         self.viewer = CropLabel("Wczytaj zdjęcie (Ctrl+O)", self)
         self.viewer.setMouseTracking(True)
@@ -58,8 +58,8 @@ class PhotoLab(QMainWindow):
         self.main_layout.addWidget(self.sidebar)
         self.main_layout.addWidget(self.viewer, 1)
 
-        # 2. Ustawienie Focus Policy (Naprawa nawigacji strzałkami)
-        # Dzięki temu kliknięcie w suwak lub przycisk nie zabiera fokusu z okna głównego
+        # 2. Configure focus policy for interactive controls
+        # Prevent sliders and buttons from taking focus away from the main window
         interactive_widgets = [
             self.sidebar.bright_slider, self.sidebar.sat_slider, 
             self.sidebar.contrast_slider, self.sidebar.sharp_slider,
@@ -71,8 +71,8 @@ class PhotoLab(QMainWindow):
         for widget in interactive_widgets:
             widget.setFocusPolicy(Qt.NoFocus)
 
-        # 3. Podłączenie sygnałów (Korekty i Filtry)
-        # Używamy sliderReleased, aby nie przymulać podglądu przy przsuwaniu
+        # 3. Connect adjustment and filter signals
+        # sliderReleased updates the preview only after a slider stops moving
         sliders = [
             self.sidebar.bright_slider, self.sidebar.sat_slider, 
             self.sidebar.contrast_slider, self.sidebar.sharp_slider,
@@ -81,7 +81,7 @@ class PhotoLab(QMainWindow):
         for s in sliders:
             s.sliderReleased.connect(self.update_image)
 
-        # 4. Podłączenie checkboxów i przycisków
+        # 4. Connect checkboxes and buttons
         self.sidebar.cb_sepia.stateChanged.connect(self.update_image)
         self.sidebar.cb_invert.stateChanged.connect(self.update_image)
         self.sidebar.cb_motion.stateChanged.connect(self.update_image)
@@ -89,23 +89,23 @@ class PhotoLab(QMainWindow):
         self.sidebar.btn_auto_enhance.clicked.connect(self.auto_enhance_action)
         self.sidebar.btn_reset.clicked.connect(self.reset_sliders)
         
-        # 5. UI Systemowe
+        # 5. Set up the system menu
         self.setup_menu()
         self.status_bar = self.statusBar()
         
-        # Upewnienie się, że okno główne może przyjmować fokus
+        # Make sure the main window can receive focus
         self.setFocusPolicy(Qt.StrongFocus)
         self.setFocus()
 
     def reset_sliders(self):
-        # Blokujemy sygnały, żeby nie odświeżać obrazu 8 razy z rzędu
+        # Block signals to avoid refreshing the image multiple times
         sliders = [self.sidebar.bright_slider, self.sidebar.sat_slider, 
                    self.sidebar.contrast_slider, self.sidebar.sharp_slider,
                    self.sidebar.blur_slider]
         
         for s in sliders:
             s.blockSignals(True)
-            # Ustawiamy domyślne (100 dla korekt, 0 dla blura)
+            # Use 100 for corrections and 0 for blur
             s.setValue(100 if s != self.sidebar.blur_slider else 0)
             s.blockSignals(False)
             
@@ -118,10 +118,10 @@ class PhotoLab(QMainWindow):
     def setup_menu(self):
         bar = self.menuBar()
         
-        # --- MENU PLIK ---
+        # --- FILE MENU ---
         file_menu = bar.addMenu("&Plik")
         
-        # Otwórz Folder
+        # Open Folder
         open_act = file_menu.addAction("Otwórz Folder...")
         open_act.setShortcut("Ctrl+O")
         open_act.setShortcutContext(Qt.WindowShortcut)
@@ -129,7 +129,7 @@ class PhotoLab(QMainWindow):
         
         file_menu.addSeparator()
 
-        # Eksport Pojedynczy
+        # Single export
         exp_act = file_menu.addAction("Eksportuj zdjęcie...")
         exp_act.setShortcut("Ctrl+E")
         exp_act.setShortcutContext(Qt.WindowShortcut)
@@ -137,7 +137,7 @@ class PhotoLab(QMainWindow):
             lambda: PhotoActions.run_export(self, "Eksport Pojedynczego Zdjęcia")
         )
 
-        # Eksport Masowy
+        # Batch export
         batch_act = file_menu.addAction("Masowy Eksport (Batch)...")
         batch_act.setShortcut("Ctrl+B")
         batch_act.setShortcutContext(Qt.WindowShortcut)
@@ -148,7 +148,7 @@ class PhotoLab(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction("Wyjdź").triggered.connect(self.close)
 
-        # --- MENU EDYCJA ---
+        # --- EDIT MENU ---
         edit_menu = bar.addMenu("&Edycja")
         
         undo_act = edit_menu.addAction("Cofnij")
@@ -168,26 +168,26 @@ class PhotoLab(QMainWindow):
         crop_act.setShortcutContext(Qt.WindowShortcut)
         crop_act.triggered.connect(self.apply_crop)
 
-        # --- MENU WIDOK ---
+        # --- VIEW MENU ---
         view_menu = bar.addMenu("&Widok")
         theme_group = QActionGroup(self)
         for m in ["Auto", "Jasny", "Ciemny"]:
             act = view_menu.addAction(m)
             act.setCheckable(True)
             theme_group.addAction(act)
-            # Ustawienie zaznaczenia na starcie (domyślnie Auto lub Ciemny)
+            # Select the current theme when the menu opens
             if m == self.current_theme_mode: 
                 act.setChecked(True)
             act.triggered.connect(lambda _, mode=m: self.change_theme(mode))
 
-        # --- MENU POMOC ---
+        # --- HELP MENU ---
         help_menu = bar.addMenu("&Pomoc")
         reset_act = help_menu.addAction("Resetuj ustawienia aplikacji")
         reset_act.triggered.connect(lambda: AppSettings.reset_all(self))
 
     def change_theme(self, mode):
-        self.current_theme_mode = mode # Aktualizujemy stan w oknie
-        AppSettings.apply_theme(self, mode) # Aplikujemy i zapisujemy do QSettings
+        self.current_theme_mode = mode # Update window state
+        AppSettings.apply_theme(self, mode) # Apply and save the setting
     
     def open_folder(self, path=None):
         if not path: path = QFileDialog.getExistingDirectory(self, "Folder")
@@ -216,7 +216,7 @@ class PhotoLab(QMainWindow):
     def update_image(self):
         if not self.original_image: return
         
-        # Pobieramy wartości z sidebaru
+        # Read adjustment values from the sidebar
         b = self.sidebar.bright_slider.value() / 100.0
         s = self.sidebar.sat_slider.value() / 100.0
         c = self.sidebar.contrast_slider.value() / 100.0
@@ -227,9 +227,9 @@ class PhotoLab(QMainWindow):
         invert_on = self.sidebar.cb_invert.isChecked()
         motion_on = self.sidebar.cb_motion.isChecked()
         
-        # ZMIANA: Używamy self.original_image jako bazy
+        # Use the original image as the adjustment base
         self.processed_image = ImageProcessor.apply_adjustments(
-            self.original_image, # <--- TUTAJ BYŁ BŁĄD
+            self.original_image,
             brightness=b, saturation=s, contrast=c, sharpness=sh,
             blur=blur_val, sepia=sepia_on, invert=invert_on, motion_blur=motion_on
         )
@@ -237,19 +237,18 @@ class PhotoLab(QMainWindow):
         self.status_bar.showMessage(f"Rozdzielczość: {self.original_image.width}x{self.original_image.height}")      
 
     def show_image(self, image=None):
-        # Jeśli podano obraz (np. po kadrowaniu), użyj go. 
-        # W przeciwnym razie użyj self.processed_image.
+        # Use the explicitly provided image, or fall back to the processed image
         display_img = image if image is not None else self.processed_image
         
         if not display_img: 
             return
 
-        # Twoja oryginalna logika konwersji (bez zmian)
+        # Preserve the existing RGB conversion logic
         img = display_img.convert("RGB")
         qimg = QImage(img.tobytes(), img.width, img.height, img.width*3, QImage.Format_RGB888)
         pixmap = QPixmap.fromImage(qimg)
         
-        # Twoje skalowanie (bez zmian)
+        # Preserve the existing aspect-ratio scaling logic
         self.viewer.setPixmap(pixmap.scaled(
             self.viewer.size(), 
             Qt.KeepAspectRatio, 
@@ -260,7 +259,7 @@ class PhotoLab(QMainWindow):
         if len(self.history) > 1:
             self.redo_stack.append(self.history.pop())
             self.original_image = self.history[-1].copy()
-            self.load_image() # Uproszczone odświeżanie
+            self.load_image() # Simplified refresh
 
     def redo(self):
         if self.redo_stack:
@@ -273,51 +272,49 @@ class PhotoLab(QMainWindow):
         if not self.original_image: 
             return
         
-        # 1. Pobieramy współrzędne (przeliczone na realne piksele)
+        # 1. Read crop coordinates converted to original image pixels
         coords = self.viewer.get_actual_crop_rect(self.original_image)
         
         if coords:
-            # 2. WYCINANIE - Nadpisujemy oryginał (to jest kluczowe!)
+            # 2. Crop the image and replace the original
             self.original_image = self.original_image.crop(coords)
             
-            # 3. SYNCHRONIZACJA - Aktualizujemy bazę podglądu i obraz roboczy
-            # Dzięki temu suwaki będą teraz operować na nowym wymiarze zdjęcia
+            # 3. Synchronize the preview and working image bases
             self.preview_base = self.original_image.copy()
             self.processed_image = self.original_image.copy()
             
-            # 4. RESET INTERFEJSU - Suwaki wracają do 100%, bo mamy "nowe" zdjęcie
+            # 4. Reset controls for the new image dimensions
             if hasattr(self.sidebar, 'reset_sliders_silent'):
                 self.sidebar.reset_sliders_silent()
             
-            # 5. HISTORIA - Dodajemy do cofania (Ctrl+Z)
+            # 5. Add the crop to undo history
             self.history.append(self.original_image.copy())
             self.redo_stack.clear()
             
-            # 6. ODŚWIEŻENIE - Pokazujemy wykadrowany obraz i chowamy ramkę
+            # 6. Refresh the image and hide the selection frame
             self.show_image()
             self.viewer.rubberBand.hide()
             
-            # Aktualizacja statusu
             self.status_bar.showMessage(f"Wykadrowano: {self.original_image.width}x{self.original_image.height}")
 
     def auto_enhance_action(self):
         if not self.original_image: return
         
-        # 1. Zapisujemy stan do historii (Undo)
+        # 1. Save the current state to undo history
         self.history.append(self.original_image.copy())
         self.redo_stack = []
         
-        # 2. Aplikujemy auto-korektę na oryginale
+        # 2. Apply automatic enhancement to the original
         enhanced = ImageProcessor.apply_auto_enhance(self.original_image)
         if enhanced:
             self.original_image = enhanced
             
-            # 3. Aktualizujemy bazę podglądu (preview_base)
+            # 3. Update the preview base
             self.preview_base = self.original_image.copy()
             if self.preview_base.width > 1200:
                 self.preview_base.thumbnail((1200, 1200), Image.LANCZOS)
             
-            # 4. Odświeżamy obraz (z zachowaniem ustawień suwaków)
+            # 4. Refresh while preserving the current slider settings
             self.update_image()
             self.status_bar.showMessage("Zastosowano automatyczne ulepszanie", 3000)
 
@@ -332,10 +329,9 @@ class PhotoLab(QMainWindow):
         if 0 <= new_index < len(self.file_list):
             self.current_index = new_index
             self.load_image()
-            self.setFocus() 
+            self.setFocus()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = PhotoLab()
     window.show()
-    sys.exit(app.exec())

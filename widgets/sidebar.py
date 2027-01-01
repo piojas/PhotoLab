@@ -13,36 +13,36 @@ class Sidebar(QWidget):
         layout.setContentsMargins(15, 20, 15, 20)
         layout.setSpacing(15)
 
-        self.status_label = QLabel("Brak zdjęcia")
+        self.status_label = QLabel("No image")
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
 
         # GRUPA: KOREKTY PODSTAWOWE
-        basic_group = QGroupBox("Korekta")
+        basic_group = QGroupBox("Correction")
         basic_vbox = QVBoxLayout(basic_group)
 
         # 1. Przycisk Auto-Korekta
-        self.btn_auto_enhance = QPushButton("✨ Auto-Korekta")
+        self.btn_auto_enhance = QPushButton("✨ Auto-Correction")
         self.btn_auto_enhance.setCursor(Qt.PointingHandCursor)
         self.btn_auto_enhance.setObjectName("ActionBtn") # Tutaj jest OK
         basic_vbox.addWidget(self.btn_auto_enhance)
         
-        self.bright_slider = self._create_slider(basic_vbox, "Jasność", 100, 0, 200)
-        self.sat_slider = self._create_slider(basic_vbox, "Nasycenie", 100, 0, 200)
-        self.contrast_slider = self._create_slider(basic_vbox, "Kontrast", 100, 0, 200)
-        self.sharp_slider = self._create_slider(basic_vbox, "Ostrość", 100, 0, 300)
+        self.bright_slider = self._create_slider(basic_vbox, "Brightness", 100, 0, 200)
+        self.sat_slider = self._create_slider(basic_vbox, "Saturation", 100, 0, 200)
+        self.contrast_slider = self._create_slider(basic_vbox, "Contrast", 100, 0, 200)
+        self.sharp_slider = self._create_slider(basic_vbox, "Sharpness", 100, 0, 300)
         
         layout.addWidget(basic_group)
 
         # GRUPA: EFEKTY SPECJALNE
-        effects_group = QGroupBox("Efekty")
+        effects_group = QGroupBox("Effects")
         effects_vbox = QVBoxLayout(effects_group)
 
-        self.blur_slider = self._create_slider(effects_vbox, "Rozmycie", 0, 0, 20)
+        self.blur_slider = self._create_slider(effects_vbox, "Blur", 0, 0, 20)
         
-        self.cb_sepia = QCheckBox("Efekt Sepii")
-        self.cb_invert = QCheckBox("Negatyw (Inwersja)")
-        self.cb_motion = QCheckBox("Poruszenie")
+        self.cb_sepia = QCheckBox("Sepia Effect")
+        self.cb_invert = QCheckBox("Negative (Inversion)")
+        self.cb_motion = QCheckBox("Motion")
         
         effects_vbox.addWidget(self.cb_sepia)
         effects_vbox.addWidget(self.cb_invert)
@@ -52,7 +52,7 @@ class Sidebar(QWidget):
         layout.addStretch()
 
         # 2. Przycisk Reset (Teraz poprawnie!)
-        self.btn_reset = QPushButton("Resetuj parametry")
+        self.btn_reset = QPushButton("Reset parameters")
         self.btn_reset.setCursor(Qt.PointingHandCursor)
         self.btn_reset.setObjectName("ActionBtn") # <--- PRZENIESIONE TUTAJ
         layout.addWidget(self.btn_reset)
@@ -66,8 +66,8 @@ class Sidebar(QWidget):
         return s
 
     def reset_sliders_silent(self):
-        """Resetuje suwaki do wartości domyślnych bez wywoływania sygnałów."""
-        # Lista suwaków i ich wartości domyślnych
+        """Reset sliders to their default values without emitting signals."""
+        # Sliders and their default values
         sliders = [
             (self.bright_slider, 100),
             (self.sat_slider, 100),
@@ -77,11 +77,11 @@ class Sidebar(QWidget):
         ]
         
         for slider, value in sliders:
-            slider.blockSignals(True)  # Blokujemy sygnał valueChanged
+            slider.blockSignals(True)  # Block valueChanged events
             slider.setValue(value)
-            slider.blockSignals(False) # Odblokowujemy
+            slider.blockSignals(False) # Unblock events
             
-        # Resetuj też checkboxy
+        # Reset checkboxes too
         self.cb_sepia.blockSignals(True)
         self.cb_sepia.setChecked(False)
         self.cb_sepia.blockSignals(False)

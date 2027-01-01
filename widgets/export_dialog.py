@@ -6,33 +6,33 @@ from logic.processor import ImageProcessor
 class ExportDialog(QDialog):
     def __init__(self, parent=None, current_img=None, title="Eksport Zdjęcia"):
         super().__init__(parent)
-        self.setWindowTitle(title) # Dynamiczny tytuł okna
+        self.setWindowTitle(title) # Dynamic dialog title
         self.setFixedWidth(440)
         self.img = current_img
 
-        # 1. Budujemy UI
+        # 1. Build the UI
         self.init_ui()
 
-        # 2. Pobieramy zapisane ustawienia (zgodnie z nową nazwą aplikacji)
+        # 2. Load saved settings using the current application name
         settings = QSettings("PhotoLab", "ModularPro")
         
         val_width = int(settings.value("export_width", 1920))
         val_quality = int(settings.value("export_quality", 85))
         val_format = settings.value("export_format", "WebP")
 
-        # 3. Blokada sygnałów na czas ładowania danych
+        # 3. Block signals while loading saved values
         self.width_spin.blockSignals(True)
         self.quality_slider.blockSignals(True)
         self.format_combo.blockSignals(True)
 
-        # 4. Wstawiamy wartości z pamięci
+        # 4. Restore values to controls
         self.width_spin.setValue(val_width)
         self.quality_slider.setValue(val_quality)
         idx = self.format_combo.findText(val_format)
         if idx >= 0:
             self.format_combo.setCurrentIndex(idx)
 
-        # 5. Odblokowanie i pierwsza estymacja
+        # 5. Unblock signals and calculate the first estimate
         self.width_spin.blockSignals(False)
         self.quality_slider.blockSignals(False)
         self.format_combo.blockSignals(False)
@@ -43,11 +43,11 @@ class ExportDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setSpacing(15)
 
-        # SZABLONY (Rozbudowane presety biznesowe)
+        # Business output presets
         preset_group = QGroupBox("Szablony biznesowe")
         preset_layout = QHBoxLayout(preset_group)
         
-        # Słownik szablonów: Nazwa -> Szerokość
+        # Preset name to output width
         self.presets_data = {
             "FB/IG": 1080, 
             "Web HD": 1920, 
@@ -62,7 +62,7 @@ class ExportDialog(QDialog):
             preset_layout.addWidget(btn)
         layout.addWidget(preset_group)
 
-        # USTAWIENIA PARAMETRÓW
+        # Export parameter settings
         form = QVBoxLayout()
         form.setSpacing(8)
         
@@ -75,7 +75,7 @@ class ExportDialog(QDialog):
 
         form.addWidget(QLabel("Format pliku:"))
         self.format_combo = QComboBox()
-        # Rozszerzona lista formatów
+        # Extended format list
         self.format_combo.addItems(["WebP", "JPG", "PNG", "TIFF", "BMP"])
         self.format_combo.currentIndexChanged.connect(self.update_estimate)
         form.addWidget(self.format_combo)
@@ -88,13 +88,13 @@ class ExportDialog(QDialog):
         self.quality_slider.valueChanged.connect(self.update_quality_label)
         form.addWidget(self.quality_slider)
 
-        # OPCJE DODATKOWE
+        # Additional options
         self.cb_watermark = QCheckBox("Dodaj znak wodny (logo.png)")
         form.addWidget(self.cb_watermark)
 
         layout.addLayout(form)
 
-        # PODGLĄD WAGI (Zmieniony styl na bardziej profesjonalny)
+        # File-size preview with a more professional style
         self.size_label = QLabel("Przewidywany rozmiar: ~0 KB")
         self.size_label.setAlignment(Qt.AlignCenter)
         self.size_label.setStyleSheet("""
@@ -109,7 +109,7 @@ class ExportDialog(QDialog):
         """)
         layout.addWidget(self.size_label)
 
-        # PRZYCISKI AKCJI
+        # Action buttons
         btns = QHBoxLayout()
         btns.setSpacing(10)
         
@@ -119,12 +119,12 @@ class ExportDialog(QDialog):
         
         self.btn_save = QPushButton("ZAPISZ I EKSPORTUJ")
         self.btn_save.setMinimumHeight(40)
-        self.btn_save.setObjectName("ExportBtn") # Zielony akcent ze styles.py
+        self.btn_save.setObjectName("ExportBtn") # Green accent from styles.py
         self.btn_save.setCursor(Qt.PointingHandCursor)
         self.btn_save.clicked.connect(self.accept)
         
         btns.addWidget(self.btn_cancel)
-        btns.addWidget(self.btn_save, 1) # Zapisz zajmuje więcej miejsca
+        btns.addWidget(self.btn_save, 1) # Save button uses the remaining width
         layout.addLayout(btns)
 
     def update_quality_label(self, val):
@@ -140,7 +140,7 @@ class ExportDialog(QDialog):
         q = self.quality_slider.value()
         fmt = self.format_combo.currentText()
         
-        # Wywołanie z logic.processor
+        # Call the image processor from logic.processor
         size = ImageProcessor.get_size_estimate(self.img, w, q, fmt)
         self.size_label.setText(f"Przewidywany rozmiar: ~{size:.1f} KB")
 

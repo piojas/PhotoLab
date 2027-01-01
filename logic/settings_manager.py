@@ -6,39 +6,39 @@ from logic.styles import get_theme
 class AppSettings:
     @staticmethod
     def apply_theme(parent, mode):
-        # Spójna nazwa aplikacji
+        # Consistent application name
         settings = QSettings("PhotoLab", "ModularPro")
         parent.current_theme_mode = mode
         
-        # Zapisujemy, żeby po restarcie było pamiętane
+        # Persist the choice so it is remembered after restart
         settings.setValue("theme_mode", mode)
         
-        # Pobieramy styl (get_theme zajmuje się wykrywaniem systemowym trybu dla "Auto")
+        # get_theme handles system-mode detection for "Auto"
         new_style = get_theme(mode)
 
         app = QApplication.instance()
-        # Najpierw czyścimy, potem nakładamy nowy styl
+        # Clear the old stylesheet, then apply the new one
         app.setStyleSheet(new_style)
 
-        # Wymuszamy odświeżenie wszystkich widżetów
+        # Force all widgets to refresh
         for widget in app.allWidgets():
             widget.style().unpolish(widget)
             widget.style().polish(widget)
             widget.update()
 
-        # --- PRZYWRÓCONA POPRAWKA RAMKI CropLabel ---
+        # Restored CropLabel frame correction
         if hasattr(parent, 'viewer'):
-            # Sprawdzamy czy motyw jest jasny na podstawie kolorów w CSS
+            # Determine whether the theme is light from CSS colors
             is_light = "#f8f9fa" in new_style.lower() or "#ffffff" in new_style.lower()
             
-            # Jeśli jasny: niebieska ramka (lepiej widoczna na białym)
-            # Jeśli ciemny: biała ramka (lepiej widoczna na czarnym)
+            # Use a blue frame on light themes for better contrast
+            # Use a white frame on dark themes for better contrast
             if is_light:
                 rb_style = "border: 2px solid #3498db; background: rgba(52, 152, 219, 40);"
             else:
                 rb_style = "border: 2px solid #ffffff; background: rgba(255, 255, 255, 30);"
             
-            # Aplikujemy styl bezpośrednio do rubberBand w viewerze
+            # Apply the style directly to the viewer rubber band
             if hasattr(parent.viewer, 'rubberBand'):
                 parent.viewer.rubberBand.setStyleSheet(rb_style)
 
